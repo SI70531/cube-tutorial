@@ -1,0 +1,13 @@
+{
+  "name": "cube-tutorial",
+  "version": "1.0.0",
+  "description": "Interactive 3D CFOP tutorial: every F2L, OLL and PLL algorithm on a three.js cube",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "verify": "node tools/verify.mjs",
+    "selftest": "node tools/selftest.mjs",
+    "serve": "python3 -m http.server 8000"
+  },
+  "license": "MIT"
+}

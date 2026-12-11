@@ -1,0 +1,79 @@
+[
+ {
+  "alg": "D' L' D",
+  "len": 3,
+  "pos": "BL",
+  "white": "B",
+  "ok": true
+ },
+ {
+  "alg": "L2 F' L2",
+  "len": 3,
+  "pos": "BL",
+  "white": "L",
+  "ok": true
+ },
+ {
+  "alg": "D R D'",
+  "len": 3,
+  "pos": "BR",
+  "white": "B",
+  "ok": true
+ },
+ {
+  "alg": "R2 F R2",
+  "len": 3,
+  "pos": "BR",
+  "white": "R",
+  "ok": true
+ },
+ {
+  "alg": "D R D' F",
+  "len": 4,
+  "pos": "DF",
+  "white": "F",
+  "ok": true
+ },
+ {
+  "alg": "D' L D",
+  "len": 3,
+  "pos": "FL",
+  "white": "F",
+  "ok": true
+ },
+ {
+  "alg": "F'",
+  "len": 1,
+  "pos": "FL",
+  "white": "L",
+  "ok": true
+ },
+ {
+  "alg": "D R' D'",
+  "len": 3,
+  "pos": "FR",
+  "white": "F",
+  "ok": true
+ },
+ {
+  "alg": "F",
+  "len": 1,
+  "pos": "FR",
+  "white": "R",
+  "ok": true
+ },
+ {
+  "alg": "F2",
+  "len": 1,
+  "pos": "UF",
+  "white": "U",
+  "ok": true
+ },
+ {
+  "alg": "R' F R",
+  "len": 3,
+  "pos": "UR",
+  "white": "R",
+  "ok": true
+ }
+]

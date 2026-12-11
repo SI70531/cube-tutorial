@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant" data-lang="both" data-eff="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CFOP 魔方教學 · CFOP Cube Tutorial</title>
+<meta name="description" content="All 41 F2L, 57 OLL and 21 PLL algorithms of the CFOP method on an interactive 3D cube. 以 3D 魔方逐步播放 CFOP 的 F2L、OLL、PLL 全部公式。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0e19'/%3E%3Cpath d='M16 5l9 5-9 5-9-5z' fill='%23ffd500'/%3E%3Cpath d='M7 10l9 5v11l-9-5z' fill='%2300a651'/%3E%3Cpath d='M25 10l-9 5v11l9-5z' fill='%23ff6b1a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Serif+TC:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+
+<header class="top glass">
+  <a class="brand" href="#/start" aria-label="CFOP home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11 6.2-11 6.2L5 9.2z" fill="#ffd500"/><path d="M5 9.2l11 6.2V28L5 21.8z" fill="#00a651"/><path d="M27 9.2l-11 6.2V28l11-6.2z" fill="#ff6b1a"/></svg>
+    <span>CFOP<small class="zh"> 魔方教學</small></span>
+  </a>
+  <nav id="nav"></nav>
+  <div class="tools">
+    <button id="langBtn" title="Language">中＋EN</button>
+    <button id="themeBtn" title="Theme">◐</button>
+  </div>
+</header>
+
+<main id="app">
+  <section class="page" id="page-start"></section>
+  <section class="page" id="page-cross"></section>
+  <section class="page" id="page-f2l"></section>
+  <section class="page" id="page-oll"></section>
+  <section class="page" id="page-pll"></section>
+</main>
+
+<div class="modal" id="modal" aria-modal="true" role="dialog">
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet glass">
+    <button class="close" id="mClose" aria-label="Close">×</button>
+    <div class="stage">
+      <div class="canvasWrap"><canvas id="mCanvas"></canvas><div class="hint" data-hint></div></div>
+      <div class="controls">
+        <button class="ctl" id="cRestart" title="Restart">⏮</button>
+        <button class="ctl" id="cBack" title="Step back">◀</button>
+        <button class="ctl big" id="cPlay" title="Play / pause">❚❚</button>
+        <button class="ctl" id="cFwd" title="Step forward">▶</button>
+        <select class="sel mono" id="cSpeed" aria-label="Speed">
+          <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.6">1.6×</option><option value="2.5">2.5×</option><option value="4">4×</option>
+        </select>
+        <button class="btn" id="cLoop" title="Loop">⟲</button>
+      </div>
+    </div>
+    <div class="info" id="mInfo"></div>
+  </div>
+</div>
+
+<noscript><p style="text-align:center;padding:30px">此網站需要 JavaScript。 This site needs JavaScript.</p></noscript>
+<footer id="foot"></footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

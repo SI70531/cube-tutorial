@@ -1,0 +1,412 @@
+[
+ {
+  "key": 5253544116719108,
+  "alg": "R U' R U2 F R2 F' U2 R2",
+  "len": 9,
+  "score": 10.7,
+  "ok": true,
+  "variants": 1,
+  "cornerSlot": true,
+  "edgeSlot": true
+ },
+ {
+  "key": 2872891837978737,
+  "alg": "R U R' U' F' U' F",
+  "len": 7,
+  "score": 7.9,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": true,
+  "edgeSlot": false
+ },
+ {
+  "key": 899536620116010,
+  "alg": "R' F R F' R U R'",
+  "len": 7,
+  "score": 7.9,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": true,
+  "edgeSlot": false
+ },
+ {
+  "key": 403927126695478,
+  "alg": "R2 U2 R' U' R U' R' U2 R'",
+  "len": 9,
+  "score": 9.6,
+  "ok": true,
+  "variants": 1,
+  "cornerSlot": true,
+  "edgeSlot": true
+ },
+ {
+  "key": 6670590315224530,
+  "alg": "R F U R U' R' F' U' R'",
+  "len": 9,
+  "score": 9.9,
+  "ok": true,
+  "variants": 1,
+  "cornerSlot": true,
+  "edgeSlot": true
+ },
+ {
+  "key": 4559906970749339,
+  "alg": "R U' R' F' U' F",
+  "len": 6,
+  "score": 6.9,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": true,
+  "edgeSlot": false
+ },
+ {
+  "key": 510059668996666,
+  "alg": "R U' R' U R U' R'",
+  "len": 7,
+  "score": 7,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": true,
+  "edgeSlot": false
+ },
+ {
+  "key": 7136916981660556,
+  "alg": "R U2 R U R' U R U2 R2",
+  "len": 9,
+  "score": 9.6,
+  "ok": true,
+  "variants": 1,
+  "cornerSlot": true,
+  "edgeSlot": true
+ },
+ {
+  "key": 2950506815198196,
+  "alg": "R U F R U R' U' F' R'",
+  "len": 9,
+  "score": 9.9,
+  "ok": true,
+  "variants": 1,
+  "cornerSlot": true,
+  "edgeSlot": true
+ },
+ {
+  "key": 2510889722233810,
+  "alg": "R U2 R' F' U2 F",
+  "len": 6,
+  "score": 7.3,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": true,
+  "edgeSlot": false
+ },
+ {
+  "key": 2409791467676067,
+  "alg": "F' U F R U R'",
+  "len": 6,
+  "score": 6.9,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": true,
+  "edgeSlot": false
+ },
+ {
+  "key": 493087830479260,
+  "alg": "R U R' U2 R U R'",
+  "len": 7,
+  "score": 7.2,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": true
+ },
+ {
+  "key": 1971249750653533,
+  "alg": "F' U' F U' R U R'",
+  "len": 7,
+  "score": 7.9,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": true
+ },
+ {
+  "key": 317582749783505,
+  "alg": "F' U F",
+  "len": 3,
+  "score": 3.9,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 308730712096776,
+  "alg": "R' U2 R2 U R2 U R",
+  "len": 7,
+  "score": 7.6,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 3072773635165818,
+  "alg": "R U' R' U R U R'",
+  "len": 7,
+  "score": 7,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 812742016003117,
+  "alg": "R U' R' U2 F' U' F",
+  "len": 7,
+  "score": 8.1,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 340170090264299,
+  "alg": "R U R'",
+  "len": 3,
+  "score": 3,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 2431139146171819,
+  "alg": "R2 U2 F R2 F' U2 R2",
+  "len": 7,
+  "score": 8.9,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 890842788878348,
+  "alg": "R' U' R F R' F' U R",
+  "len": 8,
+  "score": 8.9,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 2228865730974040,
+  "alg": "R U' R' U' R U R'",
+  "len": 7,
+  "score": 7,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 1646318198939962,
+  "alg": "R U' R' U2 R U' R'",
+  "len": 7,
+  "score": 7.2,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": true
+ },
+ {
+  "key": 665106350185698,
+  "alg": "R U R' F R' F' R",
+  "len": 7,
+  "score": 7.9,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": true
+ },
+ {
+  "key": 4598289364312717,
+  "alg": "F' U F U' F' U' F",
+  "len": 7,
+  "score": 8.8,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 934565311578406,
+  "alg": "F' U F U2 R U R'",
+  "len": 7,
+  "score": 8.1,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 3054417976223952,
+  "alg": "R U' R'",
+  "len": 3,
+  "score": 3,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 3555680374754129,
+  "alg": "R U2 R' U F' U' F",
+  "len": 7,
+  "score": 8.1,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 265309751122576,
+  "alg": "R U R' U2 R U' R'",
+  "len": 7,
+  "score": 7.2,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 633199489447947,
+  "alg": "R U' R' U F' U' F",
+  "len": 7,
+  "score": 7.9,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 1701273399947761,
+  "alg": "F' U' F",
+  "len": 3,
+  "score": 3.9,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 669620561575563,
+  "alg": "R U2 R' U2 R U' R'",
+  "len": 7,
+  "score": 7.4,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 2350098322262587,
+  "alg": "R2 U R2 U R2 U2 R2",
+  "len": 7,
+  "score": 8,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": true
+ },
+ {
+  "key": 2041664889501504,
+  "alg": "R U' R' F' U2 F",
+  "len": 6,
+  "score": 7.1,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": true
+ },
+ {
+  "key": 1810674450862189,
+  "alg": "F' U2 F U F' U' F",
+  "len": 7,
+  "score": 9,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 44673196273818,
+  "alg": "R2 U2 R' U' R U' R2",
+  "len": 7,
+  "score": 7.6,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 2376738582571800,
+  "alg": "R U2 R' U' R U R'",
+  "len": 7,
+  "score": 7.2,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 3563386293168276,
+  "alg": "F2 U2 F U F' U F2",
+  "len": 7,
+  "score": 9.4,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 992314845825258,
+  "alg": "R U2 R' U R U' R'",
+  "len": 7,
+  "score": 7.2,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 187057043845452,
+  "alg": "R U R' F' U' F",
+  "len": 6,
+  "score": 6.9,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 526817310296481,
+  "alg": "F' U2 F2 R' F' R",
+  "len": 6,
+  "score": 7.75,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ },
+ {
+  "key": 1970718543625269,
+  "alg": "F' U' F R U R'",
+  "len": 6,
+  "score": 6.9,
+  "ok": true,
+  "variants": 4,
+  "cornerSlot": false,
+  "edgeSlot": false
+ }
+]
