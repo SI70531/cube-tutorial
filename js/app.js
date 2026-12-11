@@ -35,30 +35,23 @@ let learned = store.get('cfop.learned', {});
 const isLearned = (id) => !!learned[id];
 function setLearned(id, v) { if (v) learned[id] = 1; else delete learned[id]; store.set('cfop.learned', learned); }
 
-/* ------------------------------------------------------------------ count-up numbers */
-function countTo(el, to, ms = 1500) {
-  const from = 0, t0 = performance.now();
-  const step = (now) => {
-    const t = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - t, 3);
-    el.textContent = Math.round(from + (to - from) * e);
-    if (t < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+/* ------------------------------------------------------------------ the giant move letter behind a cube */
+function showBig(el, text) {
+  if (!el || el.textContent === text) return;
+  el.textContent = text; el.classList.remove('swap'); void el.offsetWidth; if (text) el.classList.add('swap');
 }
-
-/* ------------------------------------------------------------------ reveal on scroll (replays when scrolled back) */
-const revObs = new IntersectionObserver((es) => {
-  for (const e of es) {
-    if (e.isIntersecting) { clearTimeout(e.target._out); e.target.classList.add('in'); $$('[data-count-to]', e.target).forEach((n) => { if (!n._done) { n._done = 1; countTo(n, +n.dataset.countTo); } }); }
-    else { e.target._out = setTimeout(() => { e.target.classList.remove('in'); $$('[data-count-to]', e.target).forEach((n) => { n._done = 0; }); }, 100); }
-  }
-}, { threshold: 0.12 });
-function watchReveal(scope = document) { $$('.reveal', scope).forEach((el, i) => { el.style.setProperty('--d', (i % 6) * 70 + 'ms'); revObs.observe(el); }); }
+const ICON = {
+  play: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5l11 6.5-11 6.5z" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="3.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="11.5" y="3.5" width="4" height="13" rx="1" fill="currentColor"/></svg>',
+  tick: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  search: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+};
+const NO_GL = B('這個瀏覽器無法顯示 3D 魔方（WebGL 無法使用）。', 'This browser can’t show the 3D cube (WebGL is unavailable).');
 
 /* ------------------------------------------------------------------ 3D helpers */
 // Stand-in used when WebGL is unavailable, so the rest of the page keeps working.
 class NullView {
-  constructor(canvas) { this.cube = new Cube(); this.autoSpin = false; const w = canvas.parentElement; if (w) w.insertAdjacentHTML('beforeend', '<div class="hint" style="left:50%;top:45%;bottom:auto;transform:translateX(-50%)">讀不到 · WebGL 無法使用 / WebGL unavailable</div>'); }
+  constructor(canvas) { this.cube = new Cube(); this.autoSpin = false; const w = canvas.parentElement; if (w) w.insertAdjacentHTML('beforeend', `<div class="hint" style="left:20px;right:20px;top:40%;bottom:auto;text-align:center">${NO_GL}</div>`); }
   move() { return Promise.resolve(); } setCube(c) { this.cube = c; } syncFromModel() {} requestRender() {} resize() {} setColorMode() {} setView() {}
 }
 const makeView = (canvas, opts) => { try { return new CubeView(canvas, opts); } catch (e) { return new NullView(canvas); } };
@@ -83,7 +76,7 @@ function pumpThumbs() {
   const job = thumbQueue.shift();
   if (!job) { thumbBusy = false; return; }
   const [img, c] = job;
-  try { img.src = thumbFor(c); img.onload = () => { img.classList.add('ready'); const w = img.parentElement.querySelector('.wait'); if (w) w.remove(); }; } catch (e) { const w = img.parentElement.querySelector('.wait'); if (w) w.textContent = '讀不到 · ' + (e && e.message ? e.message : 'WebGL unavailable'); }
+  try { img.src = thumbFor(c); img.onload = () => { img.classList.add('ready'); const w = img.parentElement.querySelector('.wait'); if (w) w.remove(); }; } catch (e) { const w = img.parentElement.querySelector('.wait'); if (w) w.textContent = 'WebGL 無法使用 / WebGL unavailable'; }
   setTimeout(pumpThumbs, 8);
 }
 const thumbObs = new IntersectionObserver((es) => {
@@ -92,17 +85,16 @@ const thumbObs = new IntersectionObserver((es) => {
 
 /* ------------------------------------------------------------------ navigation */
 const NAV = [['start', '入門', 'Start'], ['cross', '十字', 'Cross'], ['f2l', '前兩層', 'F2L'], ['oll', '頂層定向', 'OLL'], ['pll', '頂層定位', 'PLL']];
-$('#nav').innerHTML = NAV.map(([id, zh, en]) => `<a href="#/${id}" data-nav="${id}">${B(zh, en)}</a>`).join('');
-$('#foot').innerHTML = B('以 three.js 製作。所有公式都已用魔方模擬器逐條驗證（tools/verify.mjs）。', 'Built with three.js. Every algorithm is machine-checked by a cube simulator (tools/verify.mjs).');
+$('#nav').innerHTML = NAV.map(([id, zh, en], i) => `<a href="#/${id}" data-nav="${id}">${i ? `<span class="n">${i}</span>` : ''}${B(zh, en)}</a>`).join('');
+$('#foot').innerHTML = B('以 three.js 製作。每條公式都經魔方模擬器逐條驗證（tools/verify.mjs）。', 'Built with three.js. Every algorithm is checked by a cube simulator (tools/verify.mjs).');
 
 let current = null;
 function showPage(id) {
   if (current !== id) {
     $$('.page').forEach((p) => p.classList.toggle('on', p.id === 'page-' + id));
     $$('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === id));
+    $$('[data-nav]').forEach((a) => { if (a.dataset.nav === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     current = id; window.scrollTo(0, 0);
-    const pg = $('#page-' + id);
-    $$('.reveal', pg).forEach((el) => { el.classList.remove('in'); $$('[data-count-to]', el).forEach((n) => { n._done = 0; n.textContent = '0'; }); });
     if (id === 'start') { startView.autoSpin = true; startView.resize(); startView.requestRender(); } else if (startView) startView.autoSpin = false;
     if (SETS[id]) refreshProgress(id);
   }
@@ -120,80 +112,84 @@ window.addEventListener('hashchange', route);
 let startView = null;
 function buildStart() {
   const p = $('#page-start');
-  const stat = (id, zh, en, n) => `<a class="stat" href="#/${id}"><b data-count-to="${n}">0</b><span>${B(zh, en, true)}</span></a>`;
+  const fact = (id, n, zh, en) => `<a href="#/${id}"><b>${n}</b>${B(zh, en)}</a>`;
   const moves = ['R', 'L', 'U', 'D', 'F', 'B', 'M', 'E', 'S', 'x', 'y', 'z', 'r', 'l', 'u', 'd', 'f', 'b'];
+  const notes = [
+    ['U D F B R L', '上、下、前、後、右、左。單獨一個字母＝面對該面順時針轉 90°。', 'Up, down, front, back, right, left. A bare letter turns that face 90° clockwise, as seen when looking at it.'],
+    ["R'　R2", '加 \' 是逆時針轉 90°；加 2 是轉 180°。', "A ' means counter-clockwise; a 2 means a half turn."],
+    ['r l u d f b', '小寫：連同相鄰的中層一起轉（兩層）。', 'Lower case: the face plus the middle layer next to it.'],
+    ['M E S', '中層。M 與 L 同向，E 與 D 同向，S 與 F 同向。', 'Middle slices. M turns like L, E like D, S like F.'],
+    ['x y z', '整顆魔方轉向，方向分別與 R、U、F 相同。', 'Turn the whole cube, in the direction of R, U and F.'],
+  ];
   p.innerHTML = `
   <div class="hero">
-    <div class="glass heroText reveal">
-      <h1>${B('CFOP <span class="accent">魔方教學</span>', 'Learn <span class="accent">CFOP</span> in 3D')}</h1>
-      <p class="lead">${B('收錄 F2L 41 種、OLL 57 種、PLL 21 種全部公式，每一條都能在 3D 魔方上逐步播放、暫停、倒退，還能自己拖曳旋轉。', 'All 41 F2L, 57 OLL and 21 PLL algorithms, each playable on a 3D cube: play, pause, step back, and drag to look around.')}</p>
-      <div class="stats">
-        ${stat('cross', '十字', 'Cross', 11)}${stat('f2l', 'F2L', 'cases', 41)}${stat('oll', 'OLL', 'cases', 57)}${stat('pll', 'PLL', 'cases', 21)}
+    <div class="heroText">
+      <h1>${B('用 3D 魔方學會 CFOP', 'Learn CFOP on a cube you can turn')}</h1>
+      <p class="lead">${B('F2L、OLL、PLL 的全部公式都在這裡。每一條都能在魔方上一步一步播放、暫停、倒退，也能拖曳魔方換個角度看。', 'Every F2L, OLL and PLL algorithm, each one playable on a 3D cube: step through it, pause, go back, and drag the cube to see it from any side.')}</p>
+      <div class="facts">
+        ${fact('cross', 11, '十字情況', 'cross cases')}${fact('f2l', 41, 'F2L 情況', 'F2L cases')}${fact('oll', 57, 'OLL 情況', 'OLL cases')}${fact('pll', 21, 'PLL 情況', 'PLL cases')}
       </div>
-      <div class="row"><a class="btn" href="#/f2l">${B('從 F2L 開始 →', 'Start with F2L →', true)}</a><a class="btn" href="#/pll">${B('直接看 PLL →', 'Jump to PLL →', true)}</a></div>
+      <div class="actions"><a class="btn solid" href="#/f2l">${B('從 F2L 開始', 'Start with F2L', true)}</a><a class="btn" href="#/pll">${B('直接看 PLL', 'Go to PLL', true)}</a></div>
     </div>
-    <div class="glass play reveal">
-      <div class="canvasWrap"><canvas id="sCanvas"></canvas><div class="hint">${B('拖曳旋轉・雙擊重置', 'Drag to rotate · double-click to reset', true)}</div></div>
-      <div class="algline mono" id="sAlg">&nbsp;</div>
-      <div class="row">
-        <div class="seg" id="sMod"><button class="on" data-m="">R</button><button data-m="'">R'</button><button data-m="2">R2</button></div>
-        <button class="chip" id="sScr">${B('打亂', 'Scramble', true)}</button>
-        <button class="chip" id="sRes">${B('還原', 'Reset', true)}</button>
+    <div class="play">
+      <div class="canvasWrap"><span class="bigMove" id="sBig" aria-hidden="true">R</span><canvas id="sCanvas" aria-label="3D cube"></canvas><div class="hint">${B('拖曳旋轉，雙擊重設角度', 'Drag to rotate, double-click to reset', true)}</div></div>
+      <div class="padRow">
+        <div class="seg moves" id="sMod" role="group" aria-label="Turn"><button class="on" data-m="" aria-pressed="true">R</button><button data-m="'" aria-pressed="false">R'</button><button data-m="2" aria-pressed="false">R2</button></div>
+        <div class="row2"><button class="btn" id="sScr">${B('打亂', 'Scramble', true)}</button><button class="btn" id="sRes">${B('還原', 'Reset', true)}</button></div>
       </div>
-      <div class="nota" id="sNota" style="grid-template-columns:repeat(9,minmax(0,1fr));margin-top:0">${moves.map((m) => `<button data-mv="${m}" style="padding:6px 0"><b style="font-size:17px">${m}</b></button>`).join('')}</div>
-      <div class="chips" id="sDemos"></div>
+      <div class="pad" id="sNota">${moves.map((m) => `<button class="key" data-mv="${m}">${m}</button>`).join('')}</div>
+      <div class="demos"><span>${B('試試看', 'Try', true)}</span><span id="sDemos" class="row2"></span></div>
     </div>
   </div>
 
-  <div class="steps">
-    ${[['cross', '01', '十字', 'Cross', '在底面做出白色十字，邊塊對齊側面中心。', 'Build the white cross; edges match the side centres.', '11'],
-      ['f2l', '02', '前兩層', 'F2L', '把角塊與邊塊配對一起插入，完成底下兩層。', 'Pair each corner with its edge and insert, finishing two layers.', '41'],
-      ['oll', '03', '頂層定向', 'OLL', '不管位置，先把頂面全部翻成黃色。', 'Make the whole top face yellow, ignoring positions.', '57'],
-      ['pll', '04', '頂層定位', 'PLL', '把頂層方塊移到正確位置，魔方復原。', 'Move the last-layer pieces into place to finish.', '21']]
-      .map(([id, n, zh, en, dz, de, cnt], i) => `<a class="glass step reveal" href="#/${id}" style="--d:${i * 90}ms"><span class="num">STEP ${n}</span><img data-step="${id}" alt="${en}"><h3>${B(zh, en)}</h3><p>${B(dz, de)}</p><span class="count">${cnt} ${B('種情況', 'cases', true)}</span></a>`).join('')}
+  <div class="track">
+    ${[['cross', '十字', 'Cross', '在底面做出白色十字，四個邊塊對齊側面中心。', 'Build the white cross, each edge lined up with its side centre.', 11],
+      ['f2l', '前兩層', 'F2L', '把角塊和邊塊配成一對再一起插入，完成下面兩層。', 'Pair each corner with its edge and insert them together to finish two layers.', 41],
+      ['oll', '頂層定向', 'OLL', '先不管位置，把頂面全部翻成黃色。', 'Turn the whole top face yellow, ignoring where pieces go.', 57],
+      ['pll', '頂層定位', 'PLL', '把頂層方塊移到正確位置，魔方就完成了。', 'Move the top-layer pieces into place to finish the cube.', 21]]
+      .map(([id, zh, en, dz, de, cnt], i) => `<a class="stepItem" href="#/${id}"><span class="n">${i + 1}</span><h3>${B(zh, en)}</h3><span class="cnt">${B(`${cnt} 種情況`, `${cnt} cases`, true)}</span><img data-step="${id}" alt=""><p>${B(dz, de)}</p></a>`).join('')}
   </div>
 
-  <div class="grid2">
-    <div class="glass panel reveal">
+  <div class="twoCol">
+    <section>
       <h2>${B('公式符號怎麼讀', 'Reading the notation')}</h2>
-      <ul>
-        <li>${B('<b>U D F B R L</b>：上、下、前、後、右、左；單獨一個字母＝面對該面順時針轉 90°。', '<b>U D F B R L</b>: up, down, front, back, right, left. A bare letter is a clockwise 90° turn, looking at that face.')}</li>
-        <li>${B('<b>\'</b> 逆時針轉 90°；<b>2</b> 轉 180°。例：R\' 、U2。', '<b>\'</b> is counter-clockwise, <b>2</b> is a half turn. E.g. R\', U2.')}</li>
-        <li>${B('<b>r l u d f b</b>：連同相鄰中層一起轉（兩層）。', '<b>r l u d f b</b>: the face plus the adjacent middle layer (two layers).')}</li>
-        <li>${B('<b>M E S</b>：中層。M 與 L 同向、E 與 D 同向、S 與 F 同向。', '<b>M E S</b>: middle slices. M follows L, E follows D, S follows F.')}</li>
-        <li>${B('<b>x y z</b>：整顆魔方旋轉，方向與 R、U、F 相同。', '<b>x y z</b>: whole-cube rotations, in the direction of R, U, F.')}</li>
-      </ul>
-      <p>${B('左邊的按鈕可以直接在魔方上試每個符號。', 'Use the buttons beside the cube to try every symbol.')}</p>
-    </div>
-    <div class="glass panel reveal">
-      <h2>${B('建議的學習順序', 'Suggested learning path')}</h2>
+      <ul class="notes">${notes.map(([s, zh, en]) => `<li><span class="sym">${s}</span><span>${B(zh, en)}</span></li>`).join('')}</ul>
+      <p>${B('上方的按鍵可以直接在魔方上試每個符號。', 'Use the keys above the cube to try each symbol.')}</p>
+    </section>
+    <section>
+      <h2>${B('建議的學習順序', 'Suggested order')}</h2>
       <ol class="path">
-        <li><div>${B('<b>十字</b>：先憑直覺，練到能在動手前規劃好。', '<b>Cross</b>: learn it intuitively, then practise planning ahead.')}</div></li>
-        <li><div>${B('<b>F2L</b>：先理解「配對再插入」的直覺做法，再用 41 種情況查漏補缺。', '<b>F2L</b>: understand pair-then-insert first; use the 41 cases to fill gaps.')}</div></li>
-        <li><div>${B('<b>OLL</b>：先學兩步法——先翻邊，再用 OLL 21–27 這 7 種十字型情況翻角；之後再補完整 57 種。', '<b>OLL</b>: start with two-look (edges first, then corners with the 7 cross cases OLL 21–27), then learn all 57.')}</div></li>
-        <li><div>${B('<b>PLL</b>：先學兩步法——先調角（Aa、E），再調邊（Ua、Ub、H、Z）；之後補完整 21 種。', '<b>PLL</b>: start with two-look (corners with Aa/E, then edges with Ua/Ub/H/Z), then learn all 21.')}</div></li>
+        <li><div>${B('<b>十字</b>：先憑直覺做，再練到動手前就能規劃好。', '<b>Cross</b>: solve it by intuition first, then practise planning it before you start.')}</div></li>
+        <li><div>${B('<b>F2L</b>：先理解「配對再插入」，再用 41 種情況補足不熟的。', '<b>F2L</b>: understand pair-then-insert first, then use the 41 cases to fill the gaps.')}</div></li>
+        <li><div>${B('<b>OLL</b>：先學兩步法，先翻邊，再用 OLL 21–27 的 7 種情況翻角；之後再學完整的 57 種。', '<b>OLL</b>: start with two-look. Flip the edges, then the corners with the 7 cases OLL 21–27. Learn all 57 later.')}</div></li>
+        <li><div>${B('<b>PLL</b>：先學兩步法，先換角（Aa、E），再換邊（Ua、Ub、H、Z）；之後再學完整的 21 種。', '<b>PLL</b>: start with two-look. Corners with Aa and E, then edges with Ua, Ub, H and Z. Learn all 21 later.')}</div></li>
       </ol>
-      <p>${B('各頁帶有「2-look」標記的就是兩步法會用到的公式。', 'Cases tagged “2-look” are the ones used by the two-look shortcut.')}</p>
-    </div>
+      <p>${B('各頁標有「2-look」的，就是兩步法要用的公式。', 'Cases tagged “2-look” are the ones the two-look method uses.')}</p>
+    </section>
   </div>`;
 
-  // demo chips
+  // demo algorithms
   const demos = [['Sexy move', "R U R' U'"], ['Sledgehammer', "R' F R F'"], ['Sune', "R U R' U R U2 R'"], ['T perm', PLL.T]];
-  $('#sDemos').innerHTML = demos.map(([n, a], i) => `<button class="chip" data-demo="${i}">${n}</button>`).join('');
+  $('#sDemos').innerHTML = demos.map(([n], i) => `<button class="textBtn" data-demo="${i}">${n}</button>`).join('');
 
   // playground cube
   startView = makeView($('#sCanvas'), { interactive: true, autoSpin: true, dist: 9.4 });
   startView.setColorMode(null);
+  const big = $('#sBig');
   let chain = Promise.resolve(); let mod = '';
-  const run = (text, ms = 280) => { const toks = parseAlg(text); chain = chain.then(async () => { for (const t of toks) { $('#sAlg').textContent = t.text; await startView.move(t.face, t.turns, ms); } }); return chain; };
-  $('#sMod').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; $$('#sMod button').forEach((x) => x.classList.toggle('on', x === b)); mod = b.dataset.m; $$('#sNota button').forEach((x) => { x.firstElementChild.textContent = x.dataset.mv + mod; }); };
+  const run = (text, ms = 280) => { const toks = parseAlg(text); chain = chain.then(async () => { for (const t of toks) { showBig(big, t.text); await startView.move(t.face, t.turns, ms); } }); return chain; };
+  $('#sMod').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    $$('#sMod button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    mod = b.dataset.m; $$('#sNota button').forEach((x) => { x.textContent = x.dataset.mv + mod; });
+  };
   $('#sNota').onclick = (e) => { const b = e.target.closest('button'); if (b) run(b.dataset.mv + mod, 320); };
-  $('#sDemos').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const a = demos[+b.dataset.demo][1]; $('#sAlg').textContent = a; run(a, 330); };
-  $('#sRes').onclick = () => { chain = chain.then(() => { startView.setCube(new Cube()); $('#sAlg').innerHTML = '&nbsp;'; }); };
+  $('#sDemos').onclick = (e) => { const b = e.target.closest('button'); if (b) run(demos[+b.dataset.demo][1], 330); };
+  $('#sRes').onclick = () => { chain = chain.then(() => { startView.setCube(new Cube()); showBig(big, 'R'); }); };
   $('#sScr').onclick = () => {
     const faces = 'UDFBRL'; const seq = []; let last = '';
     while (seq.length < 22) { const f = faces[Math.floor(Math.random() * 6)]; if (f === last) continue; last = f; seq.push(f + ['', "'", '2'][Math.floor(Math.random() * 3)]); }
-    chain = chain.then(async () => { startView.setCube(new Cube()); const c = startView.cube; c.apply(seq.join(' ')); startView.syncFromModel(); startView.requestRender(); $('#sAlg').textContent = '—'; });
+    chain = chain.then(async () => { startView.setCube(new Cube()); startView.cube.apply(seq.join(' ')); startView.syncFromModel(); startView.requestRender(); showBig(big, '?'); });
   };
 
   // step thumbnails (static 3D renders)
@@ -202,7 +198,6 @@ function buildStart() {
     const set = SETS[img.dataset.step]; const c = set.cases.find((x) => x.id === ex[img.dataset.step]);
     queueThumb(img, c); img.onload = () => img.classList.add('ready');
   }
-  watchReveal(p);
 }
 
 /* ------------------------------------------------------------------ CASE PAGES */
@@ -236,35 +231,35 @@ function buildSet(setId) {
   filters[setId] = { q: '', group: 'all', learned: 'all' };
   const legend = I.legend.map(([c, zh, en]) => `<span><i style="background:${c}"></i>${B(zh, en, true)}</span>`).join('');
   p.innerHTML = `
-  <div class="pageHead glass reveal">
+  <div class="pageHead">
     <div>
       <h1>${B(S.zh, S.en)}</h1>
-      <p>${B(I.zh, I.en)}</p>
-      <div class="legend">${legend}</div>
+      <p class="intro">${B(I.zh, I.en)}</p>
+      ${legend ? `<div class="legend">${legend}</div>` : ''}
     </div>
-    <div class="prog"><div>${B('已學會', 'Learned', true)}</div><b data-prog>0</b><span class="mono"> / ${S.cases.length}</span><div class="bar"><i data-bar></i></div></div>
+    <div class="prog"><p><b data-prog>0</b>/ ${S.cases.length} ${B('已學會', 'learned', true)}</p><div class="pips" data-pips aria-hidden="true">${S.cases.map(() => '<i></i>').join('')}</div></div>
   </div>
-  <div class="toolbar glass reveal">
-    <label class="search"><span>⌕</span><input type="search" data-q placeholder="搜尋編號、名稱或公式 / Search number, name or moves" autocomplete="off"></label>
-    <div class="chips" data-groups></div>
-    <div class="seg" data-learned><button data-v="all" class="on">${B('全部', 'All', true)}</button><button data-v="todo">${B('未學', 'To learn', true)}</button><button data-v="done">${B('已學', 'Done', true)}</button></div>
+  <div class="toolbar">
+    <label class="search">${ICON.search}<span class="vh">Search</span><input type="search" data-q placeholder="搜尋編號、名稱或公式 / Search by number, name or moves" autocomplete="off"></label>
+    <div class="seg" data-learned role="group" aria-label="Learned filter"><button data-v="all" class="on">${B('全部', 'All', true)}</button><button data-v="todo">${B('未學', 'To learn', true)}</button><button data-v="done">${B('已學', 'Learned', true)}</button></div>
+    <div class="groups" data-groups role="group" aria-label="Groups"></div>
     <span class="count" data-count></span>
   </div>
   <div class="cards" data-cards></div>`;
-  const chips = [`<button class="chip on" data-g="all">${B('全部', 'All', true)}</button>`];
-  if (setId === 'oll' || setId === 'pll') chips.push(`<button class="chip" data-g="2look">2-look</button>`);
-  for (const g of GROUPS[setId]) chips.push(`<button class="chip" data-g="${g.id}">${B(g.zh, g.en, true)}</button>`);
+  const chips = [`<button class="on" data-g="all">${B('所有分組', 'All groups', true)}</button>`];
+  if (setId === 'oll' || setId === 'pll') chips.push(`<button data-g="2look">2-look</button>`);
+  for (const g of GROUPS[setId]) chips.push(`<button data-g="${g.id}">${B(g.zh, g.en, true)}</button>`);
   $('[data-groups]', p).innerHTML = chips.join('');
   $('[data-q]', p).addEventListener('input', (e) => { filters[setId].q = e.target.value; renderCards(setId); });
   $('[data-groups]', p).addEventListener('click', (e) => { const b = e.target.closest('[data-g]'); if (!b) return; filters[setId].group = b.dataset.g; $$('[data-g]', p).forEach((x) => x.classList.toggle('on', x === b)); renderCards(setId); });
   $('[data-learned]', p).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; filters[setId].learned = b.dataset.v; $$('[data-v]', p).forEach((x) => x.classList.toggle('on', x === b)); renderCards(setId); });
   $('[data-cards]', p).addEventListener('click', (e) => {
     const t = e.target.closest('.tick'); const card = e.target.closest('.card'); if (!card) return;
-    if (t) { e.stopPropagation(); const id = card.dataset.id; const v = !isLearned(id); setLearned(id, v); card.classList.toggle('done', v); refreshProgress(setId); if (filters[setId].learned !== 'all') renderCards(setId); return; }
+    if (t) { e.stopPropagation(); const id = card.dataset.id; const v = !isLearned(id); setLearned(id, v); card.classList.toggle('done', v); t.setAttribute('aria-pressed', v); refreshProgress(setId); if (filters[setId].learned !== 'all') renderCards(setId); return; }
     location.hash = `#/${setId}/${encodeURIComponent(card._case.key)}`;
   });
   $('[data-cards]', p).addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('card')) { e.preventDefault(); e.target.click(); } });
-  renderCards(setId); watchReveal(p);
+  renderCards(setId);
 }
 const norm = (s) => String(s).toLowerCase().replace(/[’‵′]/g, "'").replace(/\s+/g, ' ').trim();
 function matches(c, f) {
@@ -278,24 +273,25 @@ function matches(c, f) {
 }
 function renderCards(setId) {
   const S = SETS[setId], p = $('#page-' + setId), f = filters[setId], box = $('[data-cards]', p);
-  let html = '', shown = 0, i = 0;
+  let html = '', shown = 0;
   for (const g of GROUPS[setId]) {
     const list = S.cases.filter((c) => c.group === g.id && matches(c, f)); if (!list.length) continue;
-    html += `<div class="groupHead">${B(g.zh, g.en, true).replace('class="bi inline"', 'class="bi inline"')}<small>${list.length}</small></div>`;
+    html += `<div class="groupHead"><h2>${B(g.zh, g.en, true)}</h2><small>${list.length}</small></div>`;
     for (const c of list) {
       shown++;
-      html += `<article class="card glass${isLearned(c.id) ? ' done' : ''}" data-id="${esc(c.id)}" tabindex="0" style="--d:${Math.min(i++, 24) * 28}ms"><button class="tick" title="${isLearned(c.id) ? 'Learned' : 'Mark as learned'}" aria-label="Mark as learned">✓</button><div class="thumb"><span class="wait">讀取中…</span><img alt="${esc(c.label)}"></div><div class="cardTitle"><span>${esc(c.label)}</span>${c.twoLook ? '<span class="tag">2-look</span>' : ''}</div><code>${esc(c.alg)}</code></article>`;
+      const on = isLearned(c.id);
+      html += `<article class="card${on ? ' done' : ''}" data-id="${esc(c.id)}" tabindex="0" aria-label="${esc(c.label)}"><button class="tick" title="標記已學會 / Mark as learned" aria-label="Mark ${esc(c.label)} as learned" aria-pressed="${on}">${ICON.tick}</button><div class="thumb"><span class="wait">…</span><img alt=""></div><div class="cardTitle"><span>${esc(c.label)}</span>${c.twoLook ? '<span class="tag">2-look</span>' : ''}</div><code>${esc(c.alg)}</code></article>`;
     }
   }
-  box.innerHTML = html || `<div class="empty">${B('沒有符合的情況', 'No matching cases')}</div>`;
+  box.innerHTML = html || `<div class="empty">${B('沒有符合的情況。清除搜尋字，或改選「所有分組」與「全部」。', 'Nothing matches. Clear the search, or choose “All groups” and “All”.')}</div>`;
   $('[data-count]', p).textContent = `${shown} / ${S.cases.length}`;
   $$('.card', box).forEach((card) => { card._case = S.cases.find((c) => c.id === card.dataset.id); const hit = thumbCache.get(card._case.id); if (hit) { const img = card.querySelector('img'); img.src = hit; img.classList.add('ready'); card.querySelector('.wait').remove(); } else thumbObs.observe(card); });
 }
 function refreshProgress(setId) {
   const S = SETS[setId], p = $('#page-' + setId); if (!p || !$('[data-prog]', p)) return;
   const n = S.cases.filter((c) => isLearned(c.id)).length;
-  countTo($('[data-prog]', p), n, 1500);
-  const bar = $('[data-bar]', p); bar.style.transition = 'none'; bar.style.width = '0%'; void bar.offsetWidth; bar.style.transition = ''; requestAnimationFrame(() => { bar.style.width = (100 * n / S.cases.length) + '%'; });
+  $('[data-prog]', p).textContent = n;
+  $$('[data-pips] i', p).forEach((pip, k) => pip.classList.toggle('on', k < n));
 }
 
 /* ------------------------------------------------------------------ MODAL PLAYER */
@@ -306,20 +302,23 @@ const modal = $('#modal');
 function ensureView() { if (!pv) { pv = makeView($('#mCanvas'), { interactive: true, dist: 9.8 }); } return pv; }
 function updateUI() {
   $$('.tok', $('#mInfo')).forEach((b, k) => { b.classList.toggle('done', k < P.i); b.classList.toggle('cur', k === P.i); });
-  $('#cPlay').textContent = P.playing ? '❚❚' : '▶';
-  $('#cLoop').classList.toggle('on', P.loop);
+  $('#cPlay').innerHTML = P.playing ? ICON.pause : ICON.play;
+  $('#cLoop').setAttribute('aria-pressed', P.loop);
 }
 async function waitIdle() { while (P.busy) await sleep(16); }
-function gotoStep(i) { P.i = i; const c = caseBase(P.c).clone(); for (let k = 0; k < i; k++) c.applyMove(P.tokens[k].face, P.tokens[k].turns); pv.setCube(c); updateUI(); }
+const invText = (s) => (s.endsWith("'") ? s.slice(0, -1) : s.endsWith('2') ? s : s + "'");
+function gotoStep(i) { P.i = i; const c = caseBase(P.c).clone(); for (let k = 0; k < i; k++) c.applyMove(P.tokens[k].face, P.tokens[k].turns); pv.setCube(c); showBig($('#mBig'), i ? P.tokens[i - 1].text : ''); updateUI(); }
 async function stepFwd() {
   if (P.busy || P.i >= P.tokens.length) return false;
   P.busy = true; const my = P.sess; const t = P.tokens[P.i];
+  showBig($('#mBig'), t.text);
   await pv.move(t.face, t.turns, dur(t));
   if (my === P.sess) { P.i++; updateUI(); }
   P.busy = false; return true;
 }
 async function stepBack() {
   await waitIdle(); if (P.i <= 0) return; P.busy = true; const my = P.sess; const t = P.tokens[P.i - 1];
+  showBig($('#mBig'), invText(t.text));
   await pv.move(t.face, -t.turns, dur(t));
   if (my === P.sess) { P.i--; updateUI(); }
   P.busy = false;
@@ -342,7 +341,7 @@ function diagram(c) {
   const size = off * 2 + g * 3 - gap;
   const col = (letter) => (c.set === 'oll' ? (letter === 'U' ? FACE_COLOR.U : GRAY) : FACE_COLOR[letter]);
   let out = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="top view">`;
-  let k = 0; const R = (x, y, w, h, letter, rx = 4) => { out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${col(letter)}" stroke="rgba(0,0,0,.45)" stroke-width="1" style="--d:${(k++) * 22}ms"/>`; };
+  const R = (x, y, w, h, letter, rx = 4) => { out += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${col(letter)}" stroke="rgba(0,0,0,.45)" stroke-width="1" />`; };
   for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) {
     R(off + (x + 1) * g, off + (z + 1) * g, cell, cell, f.get(`${x},1,${z}|0,1,0`));
     if (z === 1) R(off + (x + 1) * g, off + 3 * g - gap + gap + 0, cell, strip, f.get(`${x},1,1|0,0,1`), 3);
@@ -353,6 +352,7 @@ function diagram(c) {
   return out + '</svg>';
 }
 
+const learnLabel = (on) => (on ? ICON.tick + B('已學會', 'Learned', true) : B('標記為已學會', 'Mark as learned', true));
 function openCase(c) {
   const S = SETS[c.set]; const v = ensureView();
   P.sess++; P.playing = false; P.busy = false; P.c = c; P.tokens = parseAlg(c.alg); P.i = 0;
@@ -367,17 +367,18 @@ function openCase(c) {
       : c.set === 'f2l' ? B('灰色＝頂層（尚未處理）；十字與其他三對已完成。', 'Grey = last layer (not solved); the cross and the other three pairs are done.')
         : B('灰色＝不屬於十字的方塊；其他三條十字邊已就位。', 'Grey = pieces outside the cross; the other three cross edges are in place.');
   $('#mInfo').innerHTML = `
-    <div class="row2"><span class="badge">${B(g.zh, g.en, true)}</span>${c.twoLook ? '<span class="badge" style="border-color:var(--accent);color:var(--accent)">2-look</span>' : ''}<span class="badge mono">${moveCount} ${B('步', 'moves', true)}</span></div>
+    <div class="meta"><span>${B(g.zh, g.en, true)}</span><span>${B(`${moveCount} 步`, `${moveCount} moves`, true)}</span>${c.twoLook ? '<span class="tag">2-look</span>' : ''}</div>
     <h2>${esc(c.label)}</h2>
     ${descLine}
     <div class="algbox" id="mAlg">${P.tokens.map((t, k) => `<button class="tok" data-k="${k}">${esc(t.text)}</button>`).join('')}</div>
-    <div class="row2"><button class="btn" id="mCopy">${B('複製公式', 'Copy', true)}</button><button class="btn${isLearned(c.id) ? ' on' : ''}" id="mLearn">${isLearned(c.id) ? B('✓ 已學會', '✓ Learned', true) : B('標記為已學會', 'Mark as learned', true)}</button></div>
-    ${c.set === 'oll' || c.set === 'pll' ? `<div class="infoRow"><div class="diagram" aria-hidden="true">${diagram(c)}</div><p class="desc" style="font-size:14.5px">${B('俯視圖：中間是頂面，四周細條是側面貼紙（下方＝前面）。', 'Top view: the centre is the top face, the strips are the side stickers (bottom = front).')}<br>${legendLine}</p></div>` : `<p class="desc" style="font-size:14.5px">${legendLine}</p>`}
-    <div class="nav2"><button class="btn" id="mPrev">← ${esc(prev.label)}</button><button class="btn" id="mNext">${esc(next.label)} →</button></div>`;
-  $('[data-hint]', modal).innerHTML = B('拖曳旋轉・雙擊重置', 'Drag to rotate · double-click to reset', true);
+    <div class="row2"><button class="btn" id="mCopy">${B('複製公式', 'Copy algorithm', true)}</button><button class="btn${isLearned(c.id) ? ' on' : ''}" id="mLearn" aria-pressed="${isLearned(c.id)}">${learnLabel(isLearned(c.id))}</button></div>
+    ${c.set === 'oll' || c.set === 'pll' ? `<div class="infoRow"><div class="diagram" aria-hidden="true">${diagram(c)}</div><p class="small">${B('俯視圖：中間是頂面，四周細條是側面貼紙，下方是前面。', 'Top view: the centre is the top face, the strips are side stickers, and the bottom edge is the front.')}<br>${legendLine}</p></div>` : `<p class="small">${legendLine}</p>`}
+    <div class="nav2"><button class="btn" id="mPrev" aria-label="Previous case: ${esc(prev.label)}">‹ ${esc(prev.label)}</button><button class="btn" id="mNext" aria-label="Next case: ${esc(next.label)}">${esc(next.label)} ›</button></div>`;
+  $('[data-hint]', modal).innerHTML = B('拖曳旋轉，雙擊重設角度', 'Drag to rotate, double-click to reset', true);
+  $('#mBig').textContent = '';
   $('#mAlg').onclick = (e) => { const b = e.target.closest('.tok'); if (!b) return; pause(); waitIdle().then(() => gotoStep(+b.dataset.k + 1)); };
-  $('#mCopy').onclick = async (e) => { try { await navigator.clipboard.writeText(c.alg); e.currentTarget.innerHTML = B('已複製 ✓', 'Copied ✓', true); setTimeout(() => { $('#mCopy').innerHTML = B('複製公式', 'Copy', true); }, 1400); } catch { e.currentTarget.innerHTML = B('讀不到剪貼簿', 'Clipboard unavailable', true); } };
-  $('#mLearn').onclick = () => { const val = !isLearned(c.id); setLearned(c.id, val); $('#mLearn').classList.toggle('on', val); $('#mLearn').innerHTML = val ? B('✓ 已學會', '✓ Learned', true) : B('標記為已學會', 'Mark as learned', true); const card = $(`.card[data-id="${CSS.escape(c.id)}"]`); if (card) card.classList.toggle('done', val); refreshProgress(c.set); };
+  $('#mCopy').onclick = async (e) => { try { await navigator.clipboard.writeText(c.alg); e.currentTarget.innerHTML = B('已複製', 'Copied', true); setTimeout(() => { $('#mCopy').innerHTML = B('複製公式', 'Copy algorithm', true); }, 1400); } catch { e.currentTarget.innerHTML = B('無法存取剪貼簿，請手動選取', 'Clipboard blocked: select the moves by hand', true); } };
+  $('#mLearn').onclick = () => { const val = !isLearned(c.id); setLearned(c.id, val); $('#mLearn').classList.toggle('on', val); $('#mLearn').setAttribute('aria-pressed', val); $('#mLearn').innerHTML = learnLabel(val); const card = $(`.card[data-id="${CSS.escape(c.id)}"]`); if (card) { card.classList.toggle('done', val); card.querySelector('.tick').setAttribute('aria-pressed', val); } refreshProgress(c.set); };
   $('#mPrev').onclick = () => { location.hash = `#/${c.set}/${encodeURIComponent(prev.key)}`; };
   $('#mNext').onclick = () => { location.hash = `#/${c.set}/${encodeURIComponent(next.key)}`; };
   v.resize(); v.setColorMode(MODES[S.mode]); v.setView(S.view[0], S.view[1]); v.setCube(caseBase(c).clone());

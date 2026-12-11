@@ -34,7 +34,7 @@ The F2L and cross algorithms were found by exhaustive bidirectional search (`too
 
 ```
 index.html            page shell
-css/style.css         glassmorphism styling
+css/style.css         styling (cube-mat palette, giant move letter)
 js/cube-core.js       cube model + move parser (no rendering)
 js/cube3d.js          three.js renderer, move animation, colour modes
 js/data.js            groups, labels and descriptions
