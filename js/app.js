@@ -149,9 +149,10 @@ function buildStart() {
           <div class="controls">
             <button class="ctl" id="vRestart" title="回到開頭 / Restart" aria-label="Restart">${ICON.first}</button>
             <button class="ctl" id="vBack" title="上一步 / Step back" aria-label="Step back">${ICON.prev}</button>
-            <button class="ctl big" id="vPlay" title="播放／暫停 / Play or pause" aria-label="Play or pause"></button>
+            <button class="ctl big" id="vPlay" title="播放這一階段，播完自動停 / Play this stage, then stop" aria-label="Play this stage"></button>
             <button class="ctl" id="vFwd" title="下一步 / Step forward" aria-label="Step forward">${ICON.next}</button>
             <label class="speed"><span class="vh">Speed</span><select class="sel" id="vSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.6">1.6×</option><option value="2.5">2.5×</option><option value="4">4×</option></select></label>
+            <button class="btn" id="vAll" title="不停連續播放到結束 / Play straight through">${B('連續播放', 'Play all', true)}</button>
             <button class="btn" id="vClose" title="關閉 / Close">${B('關閉', 'Close', true)}</button>
           </div>
         </div>
@@ -284,13 +285,13 @@ function buildStart() {
     if (my === SV.sess) { SV.i--; showBig(big, t.text + '’'); svUI(); }
     SV.busy = false;
   }
-  async function svPlay() {
+  async function svPlay(all = false) {
     if (SV.playing) return;
     if (SV.i >= SV.flat.length) svGoto(0);
     SV.playing = true; const my = SV.sess; svUI();
     while (SV.playing && my === SV.sess && SV.i < SV.flat.length) {
       const before = stageAt(SV.i); await svStep();
-      if (my === SV.sess && SV.i < SV.flat.length && stageAt(SV.i) !== before) await sleep(650 / +$('#vSpeed').value);
+      if (my === SV.sess && SV.i < SV.flat.length && stageAt(SV.i) !== before) { if (!all) break; await sleep(650 / +$('#vSpeed').value); }
     }
     if (my === SV.sess) { SV.playing = false; svUI(); }
   }
@@ -311,10 +312,10 @@ function buildStart() {
       SV.base = startView.cube.clone(); SV.i = 0; SV.shown = -2; SV.sess++; SV.playing = false; SV.busy = false;
       solveActive = true; startView.autoSpin = false;
       renderSolve(); $('#sPanel').hidden = false; svUI(); $('#sPanel').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      sleep(500).then(() => { if (solveActive) svPlay(); });
     });
   };
-  $('#vPlay').onclick = () => { if (SV.playing) { SV.playing = false; svUI(); } else svPlay(); };
+  $('#vPlay').onclick = () => { if (SV.playing) { SV.playing = false; svUI(); } else svPlay(false); };
+  $('#vAll').onclick = () => { if (SV.playing) { SV.playing = false; svUI(); } else svPlay(true); };
   $('#vFwd').onclick = () => { SV.playing = false; svStep(); };
   $('#vBack').onclick = () => { SV.playing = false; svBack(); };
   $('#vRestart').onclick = () => svGoto(0);
