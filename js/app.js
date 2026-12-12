@@ -2,6 +2,7 @@ import { CubeView, MODES, GRAY } from './cube3d.js';
 import { Cube, caseCube, invertAlg, parseAlg, FACE_COLOR } from './cube-core.js';
 import { SETS, GROUPS, groupName } from './data.js';
 import { PLL } from './algs-oll-pll.js';
+import { solveCFOP } from './solver.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -43,6 +44,10 @@ function showBig(el, text) {
 const ICON = {
   play: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5l11 6.5-11 6.5z" fill="currentColor"/></svg>',
   pause: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="3.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="11.5" y="3.5" width="4" height="13" rx="1" fill="currentColor"/></svg>',
+  prev: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4l-7 6 7 6z" fill="currentColor"/></svg>',
+  next: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l7 6-7 6z" fill="currentColor"/></svg>',
+  first: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4v12M16 4l-8 6 8 6z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  again: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-2-4.5M16 3v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   tick: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   search: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 };
@@ -95,7 +100,7 @@ function showPage(id) {
     $$('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === id));
     $$('[data-nav]').forEach((a) => { if (a.dataset.nav === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     current = id; window.scrollTo(0, 0);
-    if (id === 'start') { startView.autoSpin = true; startView.resize(); startView.requestRender(); } else if (startView) startView.autoSpin = false;
+    if (id === 'start') { startView.autoSpin = !solveActive; startView.resize(); startView.requestRender(); } else if (startView) { startView.autoSpin = false; pauseSolve(); }
     if (SETS[id]) refreshProgress(id);
   }
 }
@@ -110,6 +115,7 @@ window.addEventListener('hashchange', route);
 
 /* ------------------------------------------------------------------ START PAGE */
 let startView = null;
+let solveActive = false, pauseSolve = () => {};
 function buildStart() {
   const p = $('#page-start');
   const fact = (id, n, zh, en) => `<a href="#/${id}"><b>${n}</b>${B(zh, en)}</a>`;
@@ -125,7 +131,7 @@ function buildStart() {
   <div class="hero">
     <div class="heroText">
       <h1>${B('用 3D 魔方學會 CFOP', 'Learn CFOP on a cube you can turn')}</h1>
-      <p class="lead">${B('F2L、OLL、PLL 的全部公式都在這裡。每一條都能在魔方上一步一步播放、暫停、倒退，也能拖曳魔方換個角度看。', 'Every F2L, OLL and PLL algorithm, each one playable on a 3D cube: step through it, pause, go back, and drag the cube to see it from any side.')}</p>
+      <p class="lead">${B('F2L、OLL、PLL 的全部公式都在這裡。每一條都能在魔方上一步一步播放、暫停、倒退，也能拖曳魔方換個角度看。打亂右邊的魔方後按「CFOP 解題」，就能一步一步看完整解法。', 'Every F2L, OLL and PLL algorithm, each one playable on a 3D cube: step through it, pause, go back, and drag the cube to see it from any side. Scramble the cube, press “Solve (CFOP)”, and watch a full solution step by step.')}</p>
       <div class="facts">
         ${fact('cross', 11, '十字情況', 'cross cases')}${fact('f2l', 41, 'F2L 情況', 'F2L cases')}${fact('oll', 57, 'OLL 情況', 'OLL cases')}${fact('pll', 21, 'PLL 情況', 'PLL cases')}
       </div>
@@ -135,7 +141,21 @@ function buildStart() {
       <div class="canvasWrap"><span class="bigMove" id="sBig" aria-hidden="true">R</span><canvas id="sCanvas" aria-label="3D cube"></canvas><div class="hint">${B('拖曳旋轉，雙擊重設角度', 'Drag to rotate, double-click to reset', true)}</div></div>
       <div class="padRow">
         <div class="seg moves" id="sMod" role="group" aria-label="Turn"><button class="on" data-m="" aria-pressed="true">R</button><button data-m="'" aria-pressed="false">R'</button><button data-m="2" aria-pressed="false">R2</button></div>
-        <div class="row2"><button class="btn" id="sScr">${B('打亂', 'Scramble', true)}</button><button class="btn" id="sRes">${B('還原', 'Reset', true)}</button></div>
+        <div class="row2"><button class="btn" id="sScr">${B('打亂', 'Scramble', true)}</button><button class="btn" id="sRes">${B('還原', 'Reset', true)}</button><button class="btn solid" id="sSolve">${B('CFOP 解題', 'Solve (CFOP)', true)}</button></div>
+      </div>
+      <div class="solve" id="sPanel" hidden>
+        <div class="solveHead">
+          <div class="solveNow"><b id="vNow"></b><span id="vCount"></span></div>
+          <div class="controls">
+            <button class="ctl" id="vRestart" title="回到開頭 / Restart" aria-label="Restart">${ICON.first}</button>
+            <button class="ctl" id="vBack" title="上一步 / Step back" aria-label="Step back">${ICON.prev}</button>
+            <button class="ctl big" id="vPlay" title="播放／暫停 / Play or pause" aria-label="Play or pause"></button>
+            <button class="ctl" id="vFwd" title="下一步 / Step forward" aria-label="Step forward">${ICON.next}</button>
+            <label class="speed"><span class="vh">Speed</span><select class="sel" id="vSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.6">1.6×</option><option value="2.5">2.5×</option><option value="4">4×</option></select></label>
+            <button class="btn" id="vClose" title="關閉 / Close">${B('關閉', 'Close', true)}</button>
+          </div>
+        </div>
+        <div class="sStages" id="sStages"></div>
       </div>
       <div class="pad" id="sNota">${moves.map((m) => `<button class="key" data-mv="${m}">${m}</button>`).join('')}</div>
       <div class="demos"><span>${B('試試看', 'Try', true)}</span><span id="sDemos" class="row2"></span></div>
@@ -177,7 +197,7 @@ function buildStart() {
   startView.setColorMode(null);
   const big = $('#sBig');
   let chain = Promise.resolve(); let mod = '';
-  const run = (text, ms = 280) => { const toks = parseAlg(text); chain = chain.then(async () => { for (const t of toks) { showBig(big, t.text); await startView.move(t.face, t.turns, ms); } }); return chain; };
+  const run = (text, ms = 280) => { exitSolve(); const toks = parseAlg(text); chain = chain.then(async () => { for (const t of toks) { showBig(big, t.text); await startView.move(t.face, t.turns, ms); } }); return chain; };
   $('#sMod').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
     $$('#sMod button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
@@ -185,12 +205,121 @@ function buildStart() {
   };
   $('#sNota').onclick = (e) => { const b = e.target.closest('button'); if (b) run(b.dataset.mv + mod, 320); };
   $('#sDemos').onclick = (e) => { const b = e.target.closest('button'); if (b) run(demos[+b.dataset.demo][1], 330); };
-  $('#sRes').onclick = () => { chain = chain.then(() => { startView.setCube(new Cube()); showBig(big, 'R'); }); };
+  $('#sRes').onclick = () => { exitSolve(); chain = chain.then(() => { startView.setCube(new Cube()); showBig(big, 'R'); }); };
   $('#sScr').onclick = () => {
+    exitSolve();
     const faces = 'UDFBRL'; const seq = []; let last = '';
     while (seq.length < 22) { const f = faces[Math.floor(Math.random() * 6)]; if (f === last) continue; last = f; seq.push(f + ['', "'", '2'][Math.floor(Math.random() * 3)]); }
     chain = chain.then(async () => { startView.setCube(new Cube()); startView.cube.apply(seq.join(' ')); startView.syncFromModel(); startView.requestRender(); showBig(big, '?'); });
   };
+
+  /* ---- CFOP solve player: scramble -> press Solve -> Cross, F2L x4, OLL, PLL played step by step */
+  const SV = { base: null, flat: [], stages: [], i: 0, playing: false, busy: false, sess: 0, shown: -2 };
+  const svDur = (t) => (t.turns === 2 ? 520 : 370) / +$('#vSpeed').value;
+  const stageAt = (i) => SV.stages.findIndex((s) => i >= s.from && i < s.to);
+  const caseLink = (set, key, label) => `<a class="tag" href="#/${set}/${encodeURIComponent(key)}" title="${esc(label)}">${esc(label)}</a>`;
+  function stageName(s) {
+    switch (s.kind) {
+      case 'orient': return [B('調整方向', 'Re-orient', true), ''];
+      case 'cross': return [B('十字', 'Cross', true), ''];
+      case 'f2l': return [B(`F2L 第 ${s.pair} 對`, `F2L pair ${s.pair}`, true), s.n ? caseLink('f2l', s.n, 'F2L #' + s.n) + `<span class="slot">${s.slot}</span>` : `<span class="slot">${s.slot}</span>`];
+      case 'oll': return [B('OLL 頂面全黃', 'OLL · yellow top', true), s.n ? caseLink('oll', s.n, 'OLL #' + s.n) : ''];
+      default: return [B('PLL 頂層定位', 'PLL · permute', true), s.name ? caseLink('pll', s.name, s.name + ' perm') : ''];
+    }
+  }
+  const skipText = (s) => (s.kind === 'f2l' ? B('已在正確位置', 'Already in place', true) : s.kind === 'cross' ? B('十字已完成', 'Cross already done', true) : B('不需要，跳過', 'Not needed, skipped', true));
+  function renderSolve() {
+    $('#sStages').innerHTML = SV.stages.map((s, si) => {
+      const [name, chips] = stageName(s);
+      const body = s.moves.length ? s.moves.map((m, k) => `<button class="tok" data-i="${s.from + k}">${esc(m)}</button>`).join('') : `<span class="skip">${skipText(s)}</span>`;
+      return `<div class="srow" data-s="${si}"><div class="sname">${name}${chips}<small>${s.moves.length || ''}</small></div><div class="stoks">${body}</div></div>`;
+    }).join('');
+  }
+  const VIEW_FOR = (s) => (s.kind === 'cross' ? [-35, -34] : s.kind === 'f2l' ? [-35 + 90 * ['FR', 'FL', 'BL', 'BR'].indexOf(s.slot), 30] : s.kind === 'oll' || s.kind === 'pll' ? [-35, 40] : null);
+  let viewTok = 0;
+  function tweenView(yawDeg, pitchDeg, ms = 850) {
+    if (!startView || startView.yaw === undefined) return;
+    const y0 = startView.yaw, p0 = startView.pitch, y1 = yawDeg * Math.PI / 180, p1 = pitchDeg * Math.PI / 180;
+    const dy = ((((y1 - y0 + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+    const t0 = performance.now(), my = ++viewTok;
+    const step = (now) => {
+      if (my !== viewTok) return; const t = Math.min(1, (now - t0) / ms), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      startView.yaw = y0 + dy * e; startView.pitch = p0 + (p1 - p0) * e; startView.applyView(); startView.requestRender();
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  function svUI() {
+    const n = SV.flat.length, i = SV.i, cur = stageAt(i);
+    $$('.tok', $('#sStages')).forEach((b) => { const k = +b.dataset.i; b.classList.toggle('done', k < i); b.classList.toggle('cur', k === i); });
+    $$('.srow', $('#sStages')).forEach((r) => {
+      const s = SV.stages[+r.dataset.s]; const isCur = s.from <= i && i < s.to; const past = i >= s.to && !isCur;
+      r.classList.toggle('cur', isCur); r.classList.toggle('past', past);
+      if (isCur && SV.shown !== +r.dataset.s) { const box = $('#sStages'); box.scrollTo({ top: Math.max(0, r.offsetTop - box.offsetTop - 6), behavior: 'smooth' }); }
+    });
+    if (cur !== -1 && cur !== SV.shown) { SV.shown = cur; const v = VIEW_FOR(SV.stages[cur]); if (v) tweenView(v[0], v[1]); }
+    const done = i >= n;
+    $('#vNow').innerHTML = done ? B('完成！魔方已還原', 'Solved!', true) : stageName(SV.stages[cur])[0];
+    $('#vCount').textContent = `${i} / ${n}`;
+    $('#vPlay').innerHTML = SV.playing ? ICON.pause : done ? ICON.again : ICON.play;
+    if (done) showBig(big, '✓');
+  }
+  function svGoto(i) {
+    SV.sess++; SV.playing = false; SV.busy = false;
+    const c = SV.base.clone(); for (let k = 0; k < i; k++) c.applyMove(SV.flat[k].face, SV.flat[k].turns);
+    startView.setCube(c); SV.i = i; svUI();
+  }
+  async function svStep() {
+    if (SV.busy || SV.i >= SV.flat.length) return false;
+    SV.busy = true; const my = SV.sess, t = SV.flat[SV.i];
+    showBig(big, t.text);
+    await startView.move(t.face, t.turns, svDur(t));
+    if (my === SV.sess) { SV.i++; svUI(); }
+    SV.busy = false; return true;
+  }
+  async function svBack() {
+    while (SV.busy) await sleep(16);
+    if (SV.i <= 0) return; SV.busy = true; const my = SV.sess, t = SV.flat[SV.i - 1];
+    await startView.move(t.face, -t.turns, svDur(t));
+    if (my === SV.sess) { SV.i--; showBig(big, t.text + '’'); svUI(); }
+    SV.busy = false;
+  }
+  async function svPlay() {
+    if (SV.playing) return;
+    if (SV.i >= SV.flat.length) svGoto(0);
+    SV.playing = true; const my = SV.sess; svUI();
+    while (SV.playing && my === SV.sess && SV.i < SV.flat.length) {
+      const before = stageAt(SV.i); await svStep();
+      if (my === SV.sess && SV.i < SV.flat.length && stageAt(SV.i) !== before) await sleep(650 / +$('#vSpeed').value);
+    }
+    if (my === SV.sess) { SV.playing = false; svUI(); }
+  }
+  function exitSolve() {
+    if (!solveActive) return;
+    SV.sess++; SV.playing = false; SV.busy = false; solveActive = false; viewTok++;
+    $('#sPanel').hidden = true; startView.autoSpin = current === 'start'; startView.requestRender();
+  }
+  pauseSolve = () => { SV.playing = false; };
+  $('#sSolve').onclick = () => {
+    chain = chain.then(() => {
+      exitSolve(); startView.cancelAnim && startView.cancelAnim();
+      let res;
+      try { res = solveCFOP(startView.cube); } catch (e) { showBig(big, '✖'); console.error(e); return; }
+      if (!res.moves.length) { showBig(big, '✓'); return; }
+      let from = 0; SV.stages = res.stages.map((s) => { const o = { ...s, from, to: from + s.moves.length }; from = o.to; return o; });
+      SV.flat = []; SV.stages.forEach((s) => s.moves.forEach((m) => SV.flat.push(parseAlg(m)[0])));
+      SV.base = startView.cube.clone(); SV.i = 0; SV.shown = -2; SV.sess++; SV.playing = false; SV.busy = false;
+      solveActive = true; startView.autoSpin = false;
+      renderSolve(); $('#sPanel').hidden = false; svUI(); $('#sPanel').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      sleep(500).then(() => { if (solveActive) svPlay(); });
+    });
+  };
+  $('#vPlay').onclick = () => { if (SV.playing) { SV.playing = false; svUI(); } else svPlay(); };
+  $('#vFwd').onclick = () => { SV.playing = false; svStep(); };
+  $('#vBack').onclick = () => { SV.playing = false; svBack(); };
+  $('#vRestart').onclick = () => svGoto(0);
+  $('#vClose').onclick = () => { exitSolve(); tweenView(-35, 29, 600); };
+  $('#sStages').onclick = (e) => { const b = e.target.closest('.tok'); if (b) svGoto(+b.dataset.i); };
 
   // step thumbnails (static 3D renders)
   const ex = { cross: 'cross:2', f2l: 'f2l:11', oll: 'oll:27', pll: 'pll:T' };

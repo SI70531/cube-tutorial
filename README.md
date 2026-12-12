@@ -17,6 +17,7 @@ An interactive 3D tutorial for the CFOP (Fridrich) method: **every F2L, OLL and 
 - Search by number, name, group or moves; filter by group, learned state and 2-look.
 - Mark cases as learned; progress is kept in the browser (`localStorage`).
 - OLL and PLL pages also draw the classic top-view diagram.
+- **CFOP solver on the start page**: scramble the 3D cube, press "Solve (CFOP)", and watch Cross, four F2L pairs, OLL and PLL played step by step (play, pause, step, step back, jump to any move). Every F2L/OLL/PLL step links to its case page.
 - No build step, no framework: plain ES modules plus a small three.js bundle in `vendor/`.
 
 ## How correctness is ensured
@@ -30,6 +31,16 @@ The site ships its own cube simulator (`js/cube-core.js`, shared by the browser 
 
 The F2L and cross algorithms were found by exhaustive bidirectional search (`tools/f2l-search.mjs`, `tools/cross-search.mjs`) preferring short, `R U`-heavy solutions. They are valid and short, but they are not the only solutions; many cubers use different ones. F2L numbering is this site's own.
 
+## The solver
+
+`js/solver.js` solves any scrambled cube using only the algorithms the site lists:
+
+- **Cross**: optimal cross from an exact distance table (all 4 bottom edges), preferring `R`/`U` moves among equally short solutions.
+- **F2L**: for each unsolved slot it tries short set-up moves plus one of the 41 cases (with U adjustments, turned to that slot) and takes the shortest total; it repeats this four times.
+- **OLL / PLL**: looks up the last-layer pattern in the 57 / 21 cases, trying every U adjustment before (and after, for PLL).
+
+`node tools/solve-test.mjs 6000` scrambles thousands of cubes (including whole-cube turns and slice moves) and checks that every solve ends solved. Typical solutions are about 57 moves, and a solve takes well under 0.1 s.
+
 ## Project layout
 
 ```
@@ -39,7 +50,8 @@ js/cube-core.js       cube model + move parser (no rendering)
 js/cube3d.js          three.js renderer, move animation, colour modes
 js/data.js            groups, labels and descriptions
 js/algs-*.js          the algorithms (cross, F2L, OLL/PLL)
-js/app.js             pages, search, thumbnails, 3D player
+js/solver.js          CFOP solver (cross, F2L, OLL, PLL)
+js/app.js             pages, search, thumbnails, 3D player, solve player
 vendor/three.min.js   minimal three.js bundle (MIT, see THREE-LICENSE.txt)
 tools/                verification and search scripts (Node)
 ```

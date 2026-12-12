@@ -301,3 +301,23 @@ footer { width: min(1360px, calc(100% - 32px)); margin: 0 auto; color: var(--ink
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .btn svg { width: 15px; height: 15px; flex: none; }
+
+/* ---- CFOP solve player (start page) */
+.solve { border: 1px solid var(--rule); background: var(--paper); border-radius: var(--r); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.solve[hidden] { display: none; }
+.solveHead { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.solveNow { display: flex; flex-direction: column; min-width: 120px; line-height: 1.4; }
+.solveNow b { font-size: 18px; }
+.solveNow span { color: var(--ink3); font-family: var(--latin); font-weight: 600; }
+.sStages { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow: auto; position: relative; -webkit-overflow-scrolling: touch; }
+.srow { border: 1px solid transparent; border-radius: var(--r); padding: 6px 8px; opacity: .65; transition: opacity .25s, background .25s; }
+.srow.cur { background: var(--well); border-color: #c9a800; opacity: 1; }
+.srow.past { opacity: .9; }
+.srow.past .sname::before { content: "✓"; color: var(--green); font-weight: 800; }
+.sname { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 700; }
+.sname small { margin-left: auto; color: var(--ink3); font-family: var(--latin); }
+.sname a.tag { text-decoration: none; }
+.slot { font-family: var(--latin); font-size: 12.5px; color: var(--ink3); }
+.stoks { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.stoks .tok { font-size: 17px; min-width: 38px; padding: 2px 6px 0; }
+.srow .skip { position: static; color: var(--ink3); font-size: 14px; background: none; padding: 0; }
