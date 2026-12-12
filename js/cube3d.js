@@ -137,7 +137,7 @@ export class CubeView {
   }
   _bindPointer() {
     const c = this.canvas; let lx = 0, ly = 0, id = null;
-    c.style.touchAction = 'none'; c.style.cursor = 'grab';
+    c.style.touchAction = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'pan-y' : 'none'; // touch: vertical swipes scroll the page, sideways swipes turn the cube c.style.cursor = 'grab';
     c.addEventListener('pointerdown', (e) => { id = e.pointerId; c.setPointerCapture(id); this.dragging = true; lx = e.clientX; ly = e.clientY; c.style.cursor = 'grabbing'; this.requestRender(); });
     c.addEventListener('pointermove', (e) => {
       if (!this.dragging || e.pointerId !== id) return;

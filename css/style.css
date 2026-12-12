@@ -92,7 +92,7 @@ p { margin: 0; }
 
 /* ---- the giant move letter: notation as the centrepiece */
 .canvasWrap { position: relative; overflow: hidden; background: var(--well); border-radius: var(--r); }
-.canvasWrap canvas { position: absolute; inset: 0; display: block; z-index: 1; touch-action: none; }
+.canvasWrap canvas { position: absolute; inset: 0; display: block; z-index: 1; }
 .bigMove {
   position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; padding: .04em .08em;
   font-family: var(--latin); font-weight: 900; font-variation-settings: "wdth" 125; line-height: .9;
@@ -220,7 +220,7 @@ p { margin: 0; }
 .modal.on { display: flex; }
 .scrim { position: absolute; inset: 0; background: rgba(20, 22, 26, .55); }
 .sheet {
-  position: relative; width: min(1200px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  position: relative; width: min(1200px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); background: var(--paper); border-radius: 10px;
   box-shadow: 0 30px 80px rgba(0,0,0,.35); animation: open .28s cubic-bezier(.2,.8,.2,1);
 }
@@ -295,7 +295,7 @@ footer { width: min(1360px, calc(100% - 32px)); margin: 0 auto; color: var(--ink
   .info h2 { font-size: 32px; }
   .tok { font-size: 18px; min-width: 38px; }
   .modal { padding: 0; }
-  .sheet { max-height: 100vh; border-radius: 0; }
+  .sheet { max-height: 100vh; max-height: 100dvh; border-radius: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -321,3 +321,27 @@ footer { width: min(1360px, calc(100% - 32px)); margin: 0 auto; color: var(--ink
 .stoks { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .stoks .tok { font-size: 17px; min-width: 38px; padding: 2px 6px 0; }
 .srow .skip { position: static; color: var(--ink3); font-size: 14px; background: none; padding: 0; }
+
+/* ---- touch devices: keep everything reachable */
+html { overflow-x: hidden; }
+.play .canvasWrap { max-height: 72vh; max-height: 72dvh; }
+@media (max-width: 1040px) { .play .canvasWrap { height: clamp(300px, 62vw, 520px); } }
+@media (max-width: 600px) {
+  .padRow { justify-content: flex-start; }
+  .solveHead .controls { justify-content: flex-start; }
+  .sStages { max-height: 200px; }
+  .stage .canvasWrap { min-height: 300px; }
+}
+/* phones and small tablets turned sideways: cube beside the info instead of a cube taller than the screen */
+@media (max-height: 560px) and (orientation: landscape) {
+  .sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .stage .canvasWrap { min-height: 0; height: calc(100dvh - 32px - 32px - 64px); }
+  .stage .bigMove { font-size: 90px; }
+  .info { padding: 16px 18px; }
+  .modal { padding: 8px; }
+  .sheet { max-height: calc(100dvh - 16px); }
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .play .canvasWrap { height: calc(100dvh - 200px); min-height: 220px; }
+  .heroText { padding-right: 0; }
+}
+@media (max-width: 1040px) and (min-width: 601px) and (min-height: 561px) { .info { padding: 24px; } }
