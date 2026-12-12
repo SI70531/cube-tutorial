@@ -345,3 +345,12 @@ html { overflow-x: hidden; }
   .heroText { padding-right: 0; }
 }
 @media (max-width: 1040px) and (min-width: 601px) and (min-height: 561px) { .info { padding: 24px; } }
+
+/* grip and finger hints */
+.finger { margin: 8px 0; }
+.finMove { display: flex; gap: 12px; align-items: baseline; padding: 10px 12px; background: var(--well); border: 1px solid var(--rule); border-radius: 10px; line-height: 1.5; }
+.finTok { font-family: var(--latin); font-weight: 800; font-size: 20px; min-width: 2ch; }
+.finTxt { color: var(--ink2); }
+.grip { margin-top: 6px; color: var(--ink2); }
+.grip summary { cursor: pointer; padding: 6px 2px; color: var(--ink3); font-weight: 600; }
+.grip p { margin: 4px 2px 8px; line-height: 1.6; }

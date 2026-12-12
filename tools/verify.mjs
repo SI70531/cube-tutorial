@@ -1,5 +1,5 @@
 // Machine-check every algorithm shipped in js/algs-*.js. Run: node tools/verify.mjs
-import { Cube, caseCube } from '../js/cube-core.js';
+import { Cube, caseCube, derot } from '../js/cube-core.js';
 import { F2L } from '../js/algs-f2l.js';
 import { CROSS } from '../js/algs-cross.js';
 import { invertAlg } from '../js/cube-core.js';
@@ -50,7 +50,7 @@ const U = ['', 'U', 'U2', "U'"];
 const cyc = (cube) => { const ll = cube.cubies.filter((q) => q.pos[1] === 1 && (q.pos[0] || q.pos[2])); const m = new Map(ll.map((q) => [q.home.join(), q.pos.join()])); const seen = new Set(); const o = { c: [], e: [] }; let disp = 0;
   for (const [h] of m) { if (seen.has(h)) continue; let len = 0, cur = h; const nz = h.split(',').filter((v) => v !== '0').length; do { seen.add(cur); len++; cur = m.get(cur); } while (cur !== h); if (len > 1) { (nz === 3 ? o.c : o.e).push(len); disp += len; } } return { s: JSON.stringify([o.c, o.e]), disp }; };
 const TYPE = { Aa: '[[3],[]]', Ab: '[[3],[]]', E: '[[2,2],[]]', H: '[[],[2,2]]', Z: '[[],[2,2]]', Ua: '[[],[3]]', Ub: '[[],[3]]' };
-for (const [n, a] of Object.entries(PLL)) {
+for (const [n, a0] of Object.entries(PLL)) { const a = derot(a0);
   const c = new Cube().apply(a).normalize();
   if (!bottomTwoOk(c) || !topUp(c)) fail('PLL ' + n + ': touches F2L or orientation');
   const g = n[0] === 'G' ? '[[3],[3]]' : null; let best = null;

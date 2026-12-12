@@ -121,5 +121,27 @@ export class Cube {
 
 export function solvedFacelets() { return new Cube().facelets(); }
 export function stateFromAlg(alg) { return new Cube().apply(alg).normalize(); }
+// Rewrite an algorithm without whole-cube turns (x y z): every later move is renamed to the face it really turns,
+// and a trailing turn is dropped. Same effect on the pieces; `y U' L' U L` becomes `U' F' U F`.
+export function derot(str) {
+  let Q = I3; const out = [];
+  const T = (M) => [M[0], M[3], M[6], M[1], M[4], M[7], M[2], M[5], M[8]];
+  const phys = (f) => LETTER_OF(mulV(T(Q), NORMALS[f]));
+  const fmt = (name, t) => name + (Math.abs(t) === 2 ? '2' : t === -1 ? "'" : '');
+  for (const t of parseAlg(str)) {
+    const f = t.face;
+    if ('xyz'.includes(f)) {
+      const [axis, , sign] = MOVES[f]; const q = quarterMatrix(axis, sign); let M = I3;
+      for (let i = 0; i < ((t.turns % 4) + 4) % 4; i++) M = mulM(q, M);
+      Q = mulM(M, Q);
+    } else if ('UDFBRL'.includes(f)) out.push(fmt(phys(f), t.turns));
+    else if ('udfbrl'.includes(f)) out.push(fmt(phys(f.toUpperCase()).toLowerCase(), t.turns));
+    else {
+      const p = phys({ M: 'L', E: 'D', S: 'F' }[f]);
+      out.push(fmt({ L: 'M', R: 'M', D: 'E', U: 'E', F: 'S', B: 'S' }[p], t.turns * { L: 1, R: -1, D: 1, U: -1, F: 1, B: -1 }[p]));
+    }
+  }
+  return out.join(' ');
+}
 // The cube a learner would have in front of them for a case solved by `alg`.
-export function caseCube(alg) { return stateFromAlg(invertAlg(alg)); }
+export function caseCube(alg) { return stateFromAlg(invertAlg(derot(alg))); }

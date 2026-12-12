@@ -70,3 +70,8 @@ npm run verify                # machine-check every algorithm
 ## License
 
 MIT. three.js is MIT licensed (see `vendor/THREE-LICENSE.txt`).
+
+
+## Credits
+
+F2L, OLL and PLL algorithms (first algorithm listed per case) come from [1hrbld.tw](https://1hrbld.tw). Grip and fingertrick hints (`js/fingers.js`) follow the common home-grip approach described by Speedsolving wiki, Ruwix and Cubelelo.

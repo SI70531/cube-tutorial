@@ -2,6 +2,7 @@ import { CubeView, MODES, GRAY } from './cube3d.js';
 import { Cube, caseCube, invertAlg, parseAlg, FACE_COLOR } from './cube-core.js';
 import { SETS, GROUPS, groupName } from './data.js';
 import { PLL } from './algs-oll-pll.js';
+import { GRIP, STAGE_GRIP, fingerFor } from './fingers.js';
 import { solveCFOP } from './solver.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -40,6 +41,13 @@ function setLearned(id, v) { if (v) learned[id] = 1; else delete learned[id]; st
 function showBig(el, text) {
   if (!el || el.textContent === text) return;
   el.textContent = text; el.classList.remove('swap'); void el.offsetWidth; if (text) el.classList.add('swap');
+}
+/* ------------------------------------------------------------------ grip and finger hints */
+const pair = (a) => B(a[0], a[1], true);
+function fingerHTML(text, kind) {
+  const f = fingerFor(text); const sg = STAGE_GRIP[kind];
+  return `<div class="finMove">${f ? `<span class="finTok">${esc(text)}</span><span class="finTxt">${pair(f)}</span>` : `<span class="finTxt">${B('按下一步會顯示這一步要用哪隻手、哪根手指。', 'Press next to see which hand and finger turns each move.', true)}</span>`}</div>`
+    + `<details class="grip"><summary>${B('怎麼握魔方、拇指放哪裡', 'How to hold the cube and where the thumbs go', true)}</summary><p>${pair(GRIP)}</p>${sg ? `<p>${pair(sg)}</p>` : ''}<p class="small">${B('指法因人而異，這是最常見的標準做法。', 'Fingertricks vary between cubers: this is the common standard approach.', true)}</p></details>`;
 }
 const ICON = {
   play: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5l11 6.5-11 6.5z" fill="currentColor"/></svg>',
@@ -91,7 +99,7 @@ const thumbObs = new IntersectionObserver((es) => {
 /* ------------------------------------------------------------------ navigation */
 const NAV = [['start', '入門', 'Start'], ['cross', '十字', 'Cross'], ['f2l', '前兩層', 'F2L'], ['oll', '頂層定向', 'OLL'], ['pll', '頂層定位', 'PLL']];
 $('#nav').innerHTML = NAV.map(([id, zh, en], i) => `<a href="#/${id}" data-nav="${id}">${i ? `<span class="n">${i}</span>` : ''}${B(zh, en)}</a>`).join('');
-$('#foot').innerHTML = B('以 three.js 製作。每條公式都經魔方模擬器逐條驗證（tools/verify.mjs）。', 'Built with three.js. Every algorithm is checked by a cube simulator (tools/verify.mjs).');
+$('#foot').innerHTML = B('以 three.js 製作。公式來自 <a href="https://1hrbld.tw" target="_blank" rel="noopener">1hrbld.tw</a>，並經魔方模擬器逐條驗證（tools/verify.mjs）。', 'Built with three.js. Algorithms from <a href="https://1hrbld.tw" target="_blank" rel="noopener">1hrbld.tw</a>, each checked by a cube simulator (tools/verify.mjs).');
 
 let current = null;
 function showPage(id) {
@@ -156,6 +164,7 @@ function buildStart() {
             <button class="btn" id="vClose" title="關閉 / Close">${B('關閉', 'Close', true)}</button>
           </div>
         </div>
+        <div class="finger" id="vFin"></div>
         <div class="sStages" id="sStages"></div>
       </div>
       <div class="pad" id="sNota">${moves.map((m) => `<button class="key" data-mv="${m}">${m}</button>`).join('')}</div>
@@ -262,6 +271,7 @@ function buildStart() {
     const done = i >= n;
     $('#vNow').innerHTML = done ? B('完成！魔方已還原', 'Solved!', true) : stageName(SV.stages[cur])[0];
     $('#vCount').textContent = `${i} / ${n}`;
+    { const nx = SV.flat[Math.min(i, n - 1)]; const stg = SV.stages[done ? SV.stages.length - 1 : cur]; const key = done ? 'x' : (nx ? nx.text : '') + '|' + (stg ? stg.kind : ''); const fin = $('#vFin'); if (fin.dataset.k !== key) { fin.dataset.k = key; const open = fin.querySelector('details')?.open; fin.innerHTML = done ? '' : fingerHTML(nx ? nx.text : '', stg ? stg.kind : ''); if (open) fin.querySelector('details').open = true; } }
     $('#vPlay').innerHTML = SV.playing ? ICON.pause : done ? ICON.again : ICON.play;
     if (done) showBig(big, '✓');
   }
@@ -339,7 +349,7 @@ const INTRO = {
   },
   f2l: {
     zh: '把底層角塊與它對應的中層邊塊配成一對，再一起插入槽中，共 4 對。這裡是右前槽（FR）的全部 41 種情況；其他槽請把整顆魔方轉過去（y 旋轉）或用鏡像。十字與其餘三對都已完成，公式做完仍保持。編號是本站依分組自訂的；公式是經模擬器驗證的短解，同一情況還有很多其他解法。',
-    en: 'Pair a bottom corner with its middle-layer edge and insert them together; there are four pairs. These are all 41 cases for the front-right slot; for other slots rotate the cube (y) or mirror the algorithm. The cross and the other three pairs are done and stay done. Numbering is this site’s own (sorted by group); each algorithm is a short, simulator-verified solution, and many other solutions exist for every case.',
+    en: 'Pair a bottom corner with its middle-layer edge and insert them together; there are four pairs. These are all 41 cases for the front-right slot; for other slots rotate the cube (y) or mirror the algorithm. The cross and the other three pairs are done and stay done. Numbering and algorithms follow 1hrbld.tw (first algorithm listed for each case); every one is simulator-verified, and many other solutions exist.',
     legend: [[GRAY, '頂層（尚未處理）', 'Last layer (not solved yet)']],
   },
   oll: {
@@ -432,6 +442,7 @@ const modal = $('#modal');
 function ensureView() { if (!pv) { pv = makeView($('#mCanvas'), { interactive: true, dist: 9.8 }); } return pv; }
 function updateUI() {
   $$('.tok', $('#mInfo')).forEach((b, k) => { b.classList.toggle('done', k < P.i); b.classList.toggle('cur', k === P.i); });
+  { const fin = $('#mFin'); if (fin) { const t = P.tokens[Math.min(P.i, P.tokens.length - 1)]; const key = t ? t.text : ''; if (fin.dataset.k !== key) { fin.dataset.k = key; const open = fin.querySelector('details')?.open; fin.innerHTML = fingerHTML(key, P.c.set); if (open) fin.querySelector('details').open = true; } } }
   $('#cPlay').innerHTML = P.playing ? ICON.pause : ICON.play;
   $('#cLoop').setAttribute('aria-pressed', P.loop);
 }
@@ -501,6 +512,7 @@ function openCase(c) {
     <h2>${esc(c.label)}</h2>
     ${descLine}
     <div class="algbox" id="mAlg">${P.tokens.map((t, k) => `<button class="tok" data-k="${k}">${esc(t.text)}</button>`).join('')}</div>
+    <div class="finger" id="mFin"></div>
     <div class="row2"><button class="btn" id="mCopy">${B('複製公式', 'Copy algorithm', true)}</button><button class="btn${isLearned(c.id) ? ' on' : ''}" id="mLearn" aria-pressed="${isLearned(c.id)}">${learnLabel(isLearned(c.id))}</button></div>
     ${c.set === 'oll' || c.set === 'pll' ? `<div class="infoRow"><div class="diagram" aria-hidden="true">${diagram(c)}</div><p class="small">${B('俯視圖：中間是頂面，四周細條是側面貼紙，下方是前面。', 'Top view: the centre is the top face, the strips are side stickers, and the bottom edge is the front.')}<br>${legendLine}</p></div>` : `<p class="small">${legendLine}</p>`}
     <div class="nav2"><button class="btn" id="mPrev" aria-label="Previous case: ${esc(prev.label)}">‹ ${esc(prev.label)}</button><button class="btn" id="mNext" aria-label="Next case: ${esc(next.label)}">${esc(next.label)} ›</button></div>`;

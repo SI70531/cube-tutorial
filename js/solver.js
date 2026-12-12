@@ -9,7 +9,7 @@
 //
 // A piece is described by the index (0..23) of its rotation matrix, because position = rotation * home.
 // Moves then act on that index through small lookup tables.
-import { Cube, parseAlg, invertAlg, quarterMatrix, moveInfo } from './cube-core.js';
+import { Cube, parseAlg, invertAlg, quarterMatrix, moveInfo, derot } from './cube-core.js';
 import { F2L } from './algs-f2l.js';
 import { OLL, PLL } from './algs-oll-pll.js';
 
@@ -135,7 +135,7 @@ function buildF2LLib() {
   for (let k = 0; k < 4; k++) {
     const cp = P(...SLOT_CORNER[k]), ep = P(...SLOT_EDGE[k]); const map = new Map();
     for (const e of F2L) for (const pre of AUF) {
-      const alg = turnAlg(e.alg, k); const seq = [...tokens(pre), ...alg];
+      const alg = turnAlg(derot(e.alg), k); const seq = [...tokens(pre), ...alg];
       const st = readState(SOLVED.clone().apply(invertAlg(joinTok(seq))));
       const key = st[cp] * 24 + st[ep];
       const old = map.get(key);
@@ -167,7 +167,7 @@ let ollLib = null, pllLib = null;
 function buildOLLLib() {
   const map = new Map();
   for (const n of Object.keys(OLL)) for (const pre of AUF) {
-    const alg = tokens(OLL[n]); const fix = fixTokens(OLL[n]); const seq = [...tokens(pre), ...alg, ...fix];
+    const alg = tokens(derot(OLL[n])); const fix = fixTokens(derot(OLL[n])); const seq = [...tokens(pre), ...alg, ...fix];
     const st = readState(SOLVED.clone().apply(invertAlg(joinTok(seq))));
     if (!lowerSolved(st)) throw new Error('OLL ' + n + ' does not keep F2L');
     const key = ollKey(st); const old = map.get(key);
@@ -186,8 +186,8 @@ function buildPLLLib() {
   };
   for (const pre of AUF) put(null, pre, '', '', '');
   for (const name of Object.keys(PLL)) {
-    const fix = joinTok(fixTokens(PLL[name]));
-    for (const pre of AUF) for (const post of AUF) put(name, pre, PLL[name], fix, post);
+    const fix = joinTok(fixTokens(derot(PLL[name])));
+    for (const pre of AUF) for (const post of AUF) put(name, pre, derot(PLL[name]), fix, post);
   }
   return map;
 }
