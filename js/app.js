@@ -2,7 +2,7 @@ import { CubeView, MODES, GRAY } from './cube3d.js';
 import { Cube, caseCube, invertAlg, parseAlg, FACE_COLOR } from './cube-core.js';
 import { SETS, GROUPS, groupName } from './data.js';
 import { PLL } from './algs-oll-pll.js';
-import { GRIP, STAGE_GRIP, fingerFor } from './fingers.js';
+import { fingerFor } from './fingers.js';
 import { solveCFOP } from './solver.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -44,10 +44,9 @@ function showBig(el, text) {
 }
 /* ------------------------------------------------------------------ grip and finger hints */
 const pair = (a) => B(a[0], a[1], true);
-function fingerHTML(text, kind) {
-  const f = fingerFor(text); const sg = STAGE_GRIP[kind];
-  return `<div class="finMove">${f ? `<span class="finTok">${esc(text)}</span><span class="finTxt">${pair(f)}</span>` : `<span class="finTxt">${B('按下一步會顯示這一步要用哪隻手、哪根手指。', 'Press next to see which hand and finger turns each move.', true)}</span>`}</div>`
-    + `<details class="grip"><summary>${B('怎麼握魔方、拇指放哪裡', 'How to hold the cube and where the thumbs go', true)}</summary><p>${pair(GRIP)}</p>${sg ? `<p>${pair(sg)}</p>` : ''}<p class="small">${B('指法因人而異，這是最常見的標準做法。', 'Fingertricks vary between cubers: this is the common standard approach.', true)}</p></details>`;
+function fingerHTML(text) {
+  const f = fingerFor(text);
+  return `<div class="finMove">${f ? `<span class="finTok">${esc(text)}</span><span class="finTxt">${pair(f)}</span>` : `<span class="finTxt">${B('按下一步會顯示這一步要用哪隻手、哪根手指。', 'Press next to see which hand and finger turns each move.', true)}</span>`}</div>`;
 }
 const ICON = {
   play: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5l11 6.5-11 6.5z" fill="currentColor"/></svg>',
@@ -271,7 +270,7 @@ function buildStart() {
     const done = i >= n;
     $('#vNow').innerHTML = done ? B('完成！魔方已還原', 'Solved!', true) : stageName(SV.stages[cur])[0];
     $('#vCount').textContent = `${i} / ${n}`;
-    { const nx = SV.flat[Math.min(i, n - 1)]; const stg = SV.stages[done ? SV.stages.length - 1 : cur]; const key = done ? 'x' : (nx ? nx.text : '') + '|' + (stg ? stg.kind : ''); const fin = $('#vFin'); if (fin.dataset.k !== key) { fin.dataset.k = key; const open = fin.querySelector('details')?.open; fin.innerHTML = done ? '' : fingerHTML(nx ? nx.text : '', stg ? stg.kind : ''); if (open) fin.querySelector('details').open = true; } }
+    { const nx = SV.flat[Math.min(i, n - 1)]; const stg = SV.stages[done ? SV.stages.length - 1 : cur]; const key = done ? 'x' : (nx ? nx.text : '') + '|' + (stg ? stg.kind : ''); const fin = $('#vFin'); if (fin.dataset.k !== key) { fin.dataset.k = key; const open = fin.querySelector('details')?.open; fin.innerHTML = done ? '' : fingerHTML(nx ? nx.text : ''); if (open) fin.querySelector('details').open = true; } }
     $('#vPlay').innerHTML = SV.playing ? ICON.pause : done ? ICON.again : ICON.play;
     if (done) showBig(big, '✓');
   }
@@ -442,7 +441,7 @@ const modal = $('#modal');
 function ensureView() { if (!pv) { pv = makeView($('#mCanvas'), { interactive: true, dist: 9.8 }); } return pv; }
 function updateUI() {
   $$('.tok', $('#mInfo')).forEach((b, k) => { b.classList.toggle('done', k < P.i); b.classList.toggle('cur', k === P.i); });
-  { const fin = $('#mFin'); if (fin) { const t = P.tokens[Math.min(P.i, P.tokens.length - 1)]; const key = t ? t.text : ''; if (fin.dataset.k !== key) { fin.dataset.k = key; const open = fin.querySelector('details')?.open; fin.innerHTML = fingerHTML(key, P.c.set); if (open) fin.querySelector('details').open = true; } } }
+  { const fin = $('#mFin'); if (fin) { const t = P.tokens[Math.min(P.i, P.tokens.length - 1)]; const key = t ? t.text : ''; if (fin.dataset.k !== key) { fin.dataset.k = key; const open = fin.querySelector('details')?.open; fin.innerHTML = fingerHTML(key); if (open) fin.querySelector('details').open = true; } } }
   $('#cPlay').innerHTML = P.playing ? ICON.pause : ICON.play;
   $('#cLoop').setAttribute('aria-pressed', P.loop);
 }

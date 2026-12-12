@@ -2,19 +2,6 @@
 // so these are standard suggestions, not the only way.
 // Every entry is [中文, English].
 
-export const GRIP = [
-  '標準握法：兩手各握魔方的左右兩側。兩根拇指放在前面（F，綠色面），左拇指在前面左側、右拇指在前面中間偏右；其餘手指放在背面（B）。兩根食指輕放在頂層後緣，隨時準備撥 U。',
-  'Home grip: one hand on each side. Both thumbs rest on the front face (F): left thumb on the left column, right thumb near the centre-right. The other fingers hold the back face (B). Rest both index fingers on the back edge of the top layer, ready to flick U.',
-];
-
-export const STAGE_GRIP = {
-  orient: ['先把魔方轉成白色朝下（黃色在上），之後都用標準握法。', 'Turn the cube so white is on the bottom (yellow on top), then use the home grip.'],
-  cross: ['白色朝下做十字：多用 U、R、L、F，少用 D 與 B。遇到 D 或 B 時，直接換握法把那面轉到上面再轉。', 'White on the bottom for the cross. Mostly U, R, L and F; for D or B, regrip so that face is on top first.'],
-  f2l: ['F2L：保持標準握法不要換手。R 與 L 用手腕轉，U 用食指撥；R U R′ U′ 這類連續動作盡量一氣呵成。左邊的格子（FL、BL）會多用 L，改由左手腕負責。', 'F2L: stay in the home grip. Turn R and L with the wrist, flick U with the index fingers, and keep R U R′ U′ triggers fluid. Left-hand slots (FL, BL) use more L: the left wrist does the work.'],
-  oll: ['OLL：保持標準握法，不要為了單一步驟換手。R、U 用手腕與食指，F 用右食指撥，F′ 用右拇指推。', 'OLL: keep the home grip, do not regrip for a single move. R and U with wrist and index, F with a right-index flick, F′ with a right-thumb push.'],
-  pll: ['PLL：保持標準握法。重複的 R U R′ U′ 用手腕＋食指；最後若需要 AUF（單獨的 U），用食指撥一下即可。', 'PLL: keep the home grip. Use wrist and index fingers for repeated R U R′ U′; a final AUF (a lone U) is just an index flick.'],
-};
-
 // base move -> by direction: cw, ccw, double
 const T = {
   R: [
